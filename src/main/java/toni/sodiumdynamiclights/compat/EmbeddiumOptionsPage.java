@@ -51,7 +51,7 @@ public final class EmbeddiumOptionsPage {
         OptionGUIConstructionEvent.BUS.addListener(event -> event.addPage(new OptionPage(
             OptionIdentifier.create(SodiumDynamicLights.MOD_ID, "dynamic_lights"), text("page"), ImmutableList.of(
                 OptionGroup.createBuilder()
-                    .setId(OptionIdentifier.create(SodiumDynamicLights.MOD_ID, "mode"))
+                    .setId(OptionIdentifier.create(SodiumDynamicLights.MOD_ID, "mode_group"))
                     .add(OptionImpl.createBuilder(DynamicLightsMode.class, STORAGE)
                         .setId(id("mode", DynamicLightsMode.class))
                         .setName(text("mode"))
