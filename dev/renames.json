@@ -5,5 +5,13 @@
   {"from": "net.minecraft.world.entity.vehicle.minecart.AbstractMinecart", "to": "net.minecraft.world.entity.vehicle.AbstractMinecart", "when": "<1.21.11"},
   {"from": "entityChunkPos.x()", "to": "entityChunkPos.x", "when": "<1.21.11"},
   {"from": "entityChunkPos.z()", "to": "entityChunkPos.z", "when": "<1.21.11"},
-  {"from": "Math.clamp(", "to": "Mth.clamp(", "when": "<26.4"}
+  {"from": "Math.clamp(", "to": "Mth.clamp(", "when": "<26.4"},
+  {"from": "net.minecraft.core.registries.Registries;", "to": "net.minecraft.core.Registry;", "when": "<1.19.3"},
+  {"regex": "\\bRegistries\\.([A-Z_]+)\\b", "to": "Registry.$1_REGISTRY", "when": "<1.19.3"},
+  {"regex": "net\\.minecraft\\.core\\.registries\\.BuiltInRegistries\\b", "to": "net.minecraft.core.Registry", "when": "<1.19.3"},
+  {"regex": "\\bBuiltInRegistries\\b", "to": "Registry", "when": "<1.19.3"},
+  {"from": "Registry.ENTITY_TYPE.wrapAsHolder(entity.getType()).is(", "to": "entity.getType().is(", "when": "<1.19.3"},
+  {"regex": "\\.level\\(\\)", "to": ".level", "when": "<1.20"},
+  {"from": "Mth.floorDiv(", "to": "Math.floorDiv(", "when": "<1.20"},
+  {"from": "BlockPos.containing(", "to": "new BlockPos(", "when": "<1.20"}
 ]

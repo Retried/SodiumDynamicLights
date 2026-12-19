@@ -1,5 +1,8 @@
 package toni.sodiumdynamiclights.compat;
 
+// Not on Forge: Embeddium's own API gives the page there (EmbeddiumOptionsPage).
+//? if !forge {
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import toni.sodiumdynamiclights.DynamicLightsConfig;
@@ -74,3 +77,4 @@ public final class OptionsPage {
             .setStorageHandler(DynamicLightsConfig::save);
     }
 }
+//?}
