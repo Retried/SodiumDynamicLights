@@ -10,15 +10,18 @@ public final class SodiumDynamicLightsClient {
     public static void init() {
         new SodiumDynamicLights().onInitializeClient();
 
-        // The settings page, when Sodium Options API is there (reached by name: the mod is optional at run time).
-        if (Platform.get().isModLoaded("sodium_options_api")) {
+        // The settings page: through Embeddium's own options API on Forge, through Sodium Options API elsewhere
+        // (both reached by name: the mods are optional at run time).
+        boolean forge = "forge".equals(Platform.get().loader());
+        String page = forge ? "toni.sodiumdynamiclights.compat.EmbeddiumOptionsPage" : "toni.sodiumdynamiclights.compat.OptionsPage";
+        if (Platform.get().isModLoaded(forge ? "embeddium" : "sodium_options_api")) {
             try {
-                Class.forName("toni.sodiumdynamiclights.compat.OptionsPage").getMethod("register").invoke(null);
+                Class.forName(page).getMethod("register").invoke(null);
             } catch (ReflectiveOperationException | LinkageError e) {
-                SodiumDynamicLights.LOG.warn("Could not add the settings page to Sodium", e);
+                SodiumDynamicLights.LOG.warn("Could not add the settings page to the video settings", e);
             }
         } else {
-            SodiumDynamicLights.LOG.info("Sodium Options API is not installed: settings are in config/{} only", DynamicLightsConfig.FILE_NAME);
+            SodiumDynamicLights.LOG.info("{} is not installed: settings are in config/{} only", forge ? "Embeddium" : "Sodium Options API", DynamicLightsConfig.FILE_NAME);
         }
 
         SodiumDynamicLights.LOG.info("{} client ready", SodiumDynamicLights.NAME);
