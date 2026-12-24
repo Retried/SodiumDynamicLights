@@ -9,7 +9,8 @@ version = "${version}"
 displayName = "${name}"
 authors = "${author}"
 displayURL = "${homepage}"
-logoFile = "assets/sodium_dynamic_lights/icon.png"
+# Forge only takes a file name here, no folders: mod.gradle.kts puts logo.png into the root of the jar
+logoFile = "logo.png"
 description = '''${description}'''
 # A client-only or server-only mod doesn't have to match the other side's version
 displayTest = "IGNORE_ALL_VERSION"

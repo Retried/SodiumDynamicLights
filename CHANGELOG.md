@@ -4,6 +4,7 @@
 
 - Minecraft 1.19.2 (Forge), for Embeddium 0.3 packs such as Valhelsia 5 (replaces Rubidium Extra's dynamic lights)
 - On Forge the settings page comes from Embeddium's own options API: Sodium Options API is not needed there
+- Forge: the mod's logo is shown in the video settings and the mod list again, without an error in the log
 
 ## 2.0.2
 
