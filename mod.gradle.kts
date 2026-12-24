@@ -39,3 +39,8 @@ if (t.loader == "fabric" && t.matches("<1.21")) {
     // Sodium 0.5 refuses to start on any LWJGL but 3.3.1; Loom's dev runs use a 3.3.2 snapshot. Dev runs only.
     tasks.withType<JavaExec>().configureEach { systemProperty("sodium.checks.issue2561", "false") }
 }
+
+if (t.loader == "forge") {
+    // logoFile in mods.toml: Forge refuses logos in a folder, so the one in assets/ can't be used
+    tasks.named<ProcessResources>("processResources") { from(rootProject.file("logo.png")) }
+}
