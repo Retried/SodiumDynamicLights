@@ -1,0 +1,86 @@
+# Publishes a GitHub Release with the 1.19.2 Forge jar when a push to main carries a mod.version
+# (gradle.properties) that has no <version>-mc1.19.2 tag yet; the tag is created together with the release.
+# Pushes that don't change the version, and pull requests, only build the jar and keep it as an artifact
+name: auto-release
+
+on:
+  push:
+    branches:
+      - 'main'
+  pull_request:
+    branches:
+      - 'main'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# A newer push waits for the running release instead of racing it for the same tag
+concurrency:
+  group: auto-release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide what to release
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(sed -nE 's/^\s*mod[.]version\s*=\s*(\S+)\s*$/\1/p' gradle.properties)
+          [ -n "$version" ] || { echo "::error::No mod.version in gradle.properties"; exit 1; }
+          tag="$version-mc1.19.2"
+          # A tag on this very commit means that a release run is being repeated
+          tagged=$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)
+          if [ -z "$tagged" ] || [ "$tagged" = "$(git rev-parse HEAD)" ]; then release=true; else release=false; fi
+          # Pull requests only check that the release would build
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then release=false; fi
+          echo "Version $version, tag $tag, release: $release" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf 'tag=%s\nrelease=%s\n' "$tag" "$release" >> "$GITHUB_OUTPUT"
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: |
+            17
+            21
+            25
+      - name: Download Embeddium to compile against
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 0.3.32+mc1.19.2 is in the release tagged 0.3.32-mc1.19.2
+          embeddium=$(sed -n 's/^deps.compile_mods=local:embeddium://p' versions/1.19.2-forge/gradle.properties)
+          gh release download "${embeddium/+/-}" -R Retried/embeddium -p "embeddium-$embeddium.jar" -D ../sodium-options-api/dist
+      - name: Build
+        run: |
+          # Only the 1.19.2 target and the one the sources are written for: the others need Sodium Options API,
+          # which isn't published
+          vcs=$(sed -n 's/^val vcsTarget = "\(.*\)"/\1/p' settings.gradle.kts)
+          VCS="$vcs" perl -0pi -e 's/val targets = listOf\(.*?\)/val targets = listOf("$ENV{VCS}", "1.19.2-forge")/s' settings.gradle.kts
+          sed -i -E 's/^deps\.(compile_mods|dev_mods_client)=.*local:.*/deps.\1=/' "versions/$vcs/gradle.properties"
+          sh ./gradlew :1.19.2-forge:build --no-daemon -Pdev.mods=false
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SodiumDynamicLights
+          path: versions/1.19.2-forge/build/libs/*-forge.jar
+          if-no-files-found: error
+      - name: Create GitHub Release
+        if: steps.version.outputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          # Used only when the tag doesn't exist yet
+          target_commitish: ${{ github.sha }}
+          name: Sodium Dynamic Lights ${{ steps.version.outputs.tag }} (MC 1.19.2, Forge 43.3.8)
+          body: |
+            Requires Minecraft 1.19.2, Forge 43.3.8+ and Embeddium 0.3.33+ for 1.19.2 from [Retried/embeddium](https://github.com/Retried/embeddium/releases).
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: versions/1.19.2-forge/build/libs/*-forge.jar
